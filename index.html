@@ -1,0 +1,2299 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dataflow IA - Emprendimiento Impresoras 3D</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --cyan-400: #22d3ee;
+            --cyan-500: #06b6d4;
+            --cyan-600: #0891b2;
+            --purple-500: #a855f7;
+            --slate-950: #020617;
+            --slate-900: #0f172a;
+            --slate-800: #1e293b;
+            --slate-700: #334155;
+            --slate-400: #94a3b8;
+            --slate-300: #cbd5e1;
+            --emerald-400: #34d399;
+            --emerald-500: #10b981;
+            --amber-400: #fbbf24;
+            --rose-400: #fb7185;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--slate-950);
+            color: white;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Background Animation */
+        .bg-animation {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        .bg-gradient {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, var(--slate-950) 0%, var(--slate-900) 50%, var(--slate-950) 100%);
+        }
+
+        .bg-orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(100px);
+            opacity: 0.2;
+            animation: float 8s ease-in-out infinite;
+        }
+
+        .bg-orb-1 {
+            width: 400px;
+            height: 400px;
+            background: var(--cyan-500);
+            top: 10%;
+            left: -10%;
+            animation-delay: 0s;
+        }
+
+        .bg-orb-2 {
+            width: 300px;
+            height: 300px;
+            background: var(--purple-500);
+            bottom: 20%;
+            right: -5%;
+            animation-delay: -4s;
+        }
+
+        .bg-grid {
+            position: absolute;
+            inset: 0;
+            background-image: 
+                linear-gradient(rgba(6, 182, 212, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(6, 182, 212, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+        }
+
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: var(--cyan-400);
+            border-radius: 50%;
+            opacity: 0.3;
+            animation: particle-float 4s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-30px) scale(1.1); }
+        }
+
+        @keyframes particle-float {
+            0%, 100% { transform: translateY(0); opacity: 0.2; }
+            50% { transform: translateY(-40px); opacity: 0.5; }
+        }
+
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 20px rgba(6, 182, 212, 0.3); }
+            50% { box-shadow: 0 0 40px rgba(6, 182, 212, 0.5); }
+        }
+
+        @keyframes gradient-shift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        /* Header */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            padding: 1rem 2rem;
+            transition: all 0.3s ease;
+        }
+
+        header.scrolled {
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(6, 182, 212, 0.15);
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            text-decoration: none;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--cyan-400), var(--cyan-600));
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            animation: pulse-glow 2s ease-in-out infinite;
+        }
+
+        .logo-icon::before {
+            content: '';
+            position: absolute;
+            inset: -2px;
+            background: var(--cyan-400);
+            border-radius: 10px;
+            filter: blur(8px);
+            opacity: 0.5;
+            z-index: -1;
+        }
+
+        .logo-icon svg {
+            width: 24px;
+            height: 24px;
+            color: var(--slate-950);
+        }
+
+        .logo-text {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .logo-main {
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: var(--cyan-400);
+            letter-spacing: 0.1em;
+            line-height: 1;
+        }
+
+        .logo-sub {
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: rgba(34, 211, 238, 0.8);
+            letter-spacing: 0.3em;
+            margin-top: -2px;
+        }
+
+        nav {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        nav a {
+            color: var(--slate-300);
+            text-decoration: none;
+            font-size: 0.875rem;
+            font-weight: 500;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        nav a:hover {
+            color: var(--cyan-400);
+        }
+
+        nav a::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 2px;
+            background: var(--cyan-400);
+            transition: width 0.3s ease;
+            border-radius: 1px;
+        }
+
+        nav a:hover::after {
+            width: 60%;
+        }
+
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            border: none;
+            color: var(--slate-300);
+            cursor: pointer;
+            padding: 0.5rem;
+        }
+
+        /* Sections */
+        section {
+            padding: 6rem 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 4rem;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            background: rgba(6, 182, 212, 0.1);
+            border: 1px solid rgba(6, 182, 212, 0.3);
+            border-radius: 9999px;
+            font-size: 0.875rem;
+            color: var(--cyan-400);
+            margin-bottom: 1.5rem;
+        }
+
+        .badge svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        h1, h2 {
+            font-weight: 800;
+            line-height: 1.2;
+        }
+
+        h1 {
+            font-size: clamp(2.5rem, 6vw, 4.5rem);
+            margin-bottom: 1rem;
+        }
+
+        h2 {
+            font-size: clamp(2rem, 4vw, 3rem);
+            margin-bottom: 1rem;
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, var(--cyan-400) 0%, var(--cyan-500) 50%, var(--purple-500) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .section-description {
+            font-size: 1.125rem;
+            color: var(--slate-400);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Hero */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding-top: 100px;
+        }
+
+        .hero-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            width: 100%;
+            max-width: 1000px;
+            margin-top: 3rem;
+        }
+
+        .stat-card {
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(100, 116, 139, 0.3);
+            border-radius: 20px;
+            padding: 2rem;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+            transform-style: preserve-3d;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(6, 182, 212, 0.1), transparent);
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-10px) rotateY(5deg) rotateX(-5deg);
+            border-color: rgba(6, 182, 212, 0.5);
+            box-shadow: 0 20px 40px rgba(6, 182, 212, 0.15);
+        }
+
+        .stat-card:hover::before {
+            opacity: 1;
+        }
+
+        .stat-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .stat-icon svg {
+            width: 28px;
+            height: 28px;
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--cyan-400), var(--purple-500));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            font-size: 1rem;
+            font-weight: 600;
+            color: white;
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-desc {
+            font-size: 0.875rem;
+            color: var(--slate-400);
+        }
+
+        .scroll-indicator {
+            margin-top: 4rem;
+            color: var(--slate-400);
+            font-size: 0.875rem;
+            font-weight: 500;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+            animation: bounce 1.5s ease-in-out infinite;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(8px); }
+        }
+
+        /* Cards Grid */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .card-3d {
+            perspective: 1000px;
+        }
+
+        .card-inner {
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(100, 116, 139, 0.3);
+            border-radius: 20px;
+            padding: 1.5rem;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+            transform-style: preserve-3d;
+        }
+
+        .card-inner::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(
+                45deg,
+                transparent 30%,
+                rgba(6, 182, 212, 0.1) 50%,
+                transparent 70%
+            );
+            transform: translateX(-100%) rotate(45deg);
+            transition: transform 0.6s;
+        }
+
+        .card-3d:hover .card-inner {
+            transform: rotateY(8deg) rotateX(-5deg) translateZ(20px);
+            border-color: rgba(6, 182, 212, 0.5);
+        }
+
+        .card-3d:hover .card-inner::before {
+            transform: translateX(100%) rotate(45deg);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+        }
+
+        .card-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .card-icon svg {
+            width: 24px;
+            height: 24px;
+            color: var(--slate-950);
+        }
+
+        .card-badge {
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            border: 1px solid;
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: white;
+            margin-bottom: 1rem;
+        }
+
+        .card-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+
+        .card-stat {
+            background: rgba(2, 6, 23, 0.5);
+            border-radius: 8px;
+            padding: 0.75rem;
+        }
+
+        .card-stat-label {
+            font-size: 0.75rem;
+            color: var(--slate-400);
+            margin-bottom: 0.25rem;
+        }
+
+        .card-stat-value {
+            font-size: 1rem;
+            font-weight: 700;
+            color: white;
+        }
+
+        .progress-bar {
+            margin-top: 1rem;
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.75rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .progress-header span:first-child {
+            color: var(--slate-400);
+        }
+
+        .progress-header span:last-child {
+            color: var(--cyan-400);
+            font-weight: 600;
+        }
+
+        .progress-track {
+            height: 8px;
+            background: rgba(51, 65, 85, 0.5);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 1.5s ease-out;
+        }
+
+        /* Feature Cards */
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .feature-card {
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(100, 116, 139, 0.3);
+            border-radius: 20px;
+            padding: 2rem;
+            transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        .feature-card:hover {
+            transform: translateY(-8px);
+            border-color: rgba(6, 182, 212, 0.5);
+            box-shadow: 0 20px 40px rgba(6, 182, 212, 0.15);
+        }
+
+        .feature-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .feature-icon svg {
+            width: 28px;
+            height: 28px;
+            color: var(--slate-950);
+        }
+
+        .feature-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: white;
+            margin-bottom: 0.75rem;
+        }
+
+        .feature-desc {
+            color: var(--slate-400);
+            font-size: 0.9375rem;
+            line-height: 1.6;
+        }
+
+        /* List Items */
+        .list-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+            padding: 0.75rem;
+            background: rgba(2, 6, 23, 0.5);
+            border-radius: 10px;
+            margin-bottom: 0.5rem;
+            border: 1px solid rgba(51, 65, 85, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .list-item:hover {
+            border-color: rgba(6, 182, 212, 0.3);
+            transform: translateX(5px);
+        }
+
+        .list-icon {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .list-icon svg {
+            width: 14px;
+            height: 14px;
+        }
+
+        .list-text {
+            color: var(--slate-300);
+            font-size: 0.9375rem;
+        }
+
+        /* Timeline */
+        .timeline {
+            position: relative;
+            padding: 2rem 0;
+        }
+
+        .timeline-line {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            width: 2px;
+            background: linear-gradient(180deg, var(--cyan-500), var(--purple-500));
+            transform: translateX(-50%);
+        }
+
+        .timeline-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .timeline-card {
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(100, 116, 139, 0.3);
+            border-radius: 20px;
+            padding: 1.5rem;
+            position: relative;
+            transition: all 0.4s ease;
+        }
+
+        .timeline-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(6, 182, 212, 0.5);
+        }
+
+        .timeline-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            border-radius: 9999px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--slate-950);
+            margin-bottom: 1rem;
+        }
+
+        .timeline-list {
+            list-style: none;
+        }
+
+        .timeline-list li {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.5rem;
+            padding: 0.5rem 0;
+            color: var(--slate-300);
+            font-size: 0.9375rem;
+        }
+
+        .timeline-list li::before {
+            content: '';
+            width: 6px;
+            height: 6px;
+            background: var(--cyan-400);
+            border-radius: 50%;
+            margin-top: 0.5rem;
+            flex-shrink: 0;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: 12px;
+            font-size: 0.9375rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .tab-btn svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, var(--cyan-500), var(--cyan-600));
+            color: var(--slate-950);
+        }
+
+        .tab-btn:not(.active) {
+            background: rgba(30, 41, 59, 0.5);
+            color: var(--slate-400);
+        }
+
+        .tab-btn:not(.active):hover {
+            background: rgba(30, 41, 59, 0.8);
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.4s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Two Column Layout */
+        .two-column {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .info-box {
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(100, 116, 139, 0.3);
+            border-radius: 20px;
+            padding: 1.5rem;
+        }
+
+        .info-box-highlight {
+            border-color: rgba(16, 185, 129, 0.3);
+            background: rgba(16, 185, 129, 0.05);
+        }
+
+        /* Stats Row */
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .stat-box {
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(100, 116, 139, 0.3);
+            border-radius: 16px;
+            padding: 1.5rem;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .stat-box:hover {
+            border-color: rgba(6, 182, 212, 0.5);
+            transform: translateY(-3px);
+        }
+
+        .stat-box-icon {
+            width: 40px;
+            height: 40px;
+            margin: 0 auto 1rem;
+            color: var(--cyan-400);
+        }
+
+        .stat-box-value {
+            font-size: 1.75rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--cyan-400), var(--purple-500));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-box-label {
+            font-size: 0.875rem;
+            color: var(--slate-400);
+        }
+
+        /* Footer */
+        footer {
+            border-top: 1px solid rgba(100, 116, 139, 0.2);
+            padding: 4rem 2rem 2rem;
+            background: linear-gradient(180deg, var(--slate-950), rgba(15, 23, 42, 0.5));
+        }
+
+        .footer-content {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 3rem;
+            margin-bottom: 3rem;
+        }
+
+        .footer-logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+
+        .footer-logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--cyan-400), var(--cyan-600));
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .footer-logo-icon svg {
+            width: 24px;
+            height: 24px;
+            color: var(--slate-950);
+        }
+
+        .footer-logo-text {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .footer-logo-main {
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: var(--cyan-400);
+            letter-spacing: 0.1em;
+            line-height: 1;
+        }
+
+        .footer-logo-sub {
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: rgba(34, 211, 238, 0.8);
+            letter-spacing: 0.3em;
+        }
+
+        .footer-desc {
+            color: var(--slate-400);
+            font-size: 0.9375rem;
+            line-height: 1.6;
+            max-width: 300px;
+        }
+
+        .footer-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: white;
+            margin-bottom: 1rem;
+        }
+
+        .footer-links {
+            list-style: none;
+        }
+
+        .footer-links li {
+            margin-bottom: 0.75rem;
+        }
+
+        .footer-links a {
+            color: var(--slate-400);
+            text-decoration: none;
+            font-size: 0.9375rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .footer-links a::before {
+            content: '';
+            width: 4px;
+            height: 4px;
+            background: var(--slate-600);
+            border-radius: 50%;
+            transition: all 0.3s ease;
+        }
+
+        .footer-links a:hover {
+            color: var(--cyan-400);
+        }
+
+        .footer-links a:hover::before {
+            background: var(--cyan-400);
+        }
+
+        .footer-contact {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            color: var(--slate-400);
+            text-decoration: none;
+            margin-bottom: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .footer-contact:hover {
+            color: var(--cyan-400);
+        }
+
+        .footer-contact-icon {
+            width: 40px;
+            height: 40px;
+            background: rgba(30, 41, 59, 0.5);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .footer-contact:hover .footer-contact-icon {
+            background: rgba(6, 182, 212, 0.2);
+        }
+
+        .footer-contact-icon svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        .footer-contact-text span:first-child {
+            display: block;
+            font-size: 0.75rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .footer-contact-text span:last-child {
+            color: var(--cyan-400);
+            font-weight: 600;
+        }
+
+        .footer-bottom {
+            border-top: 1px solid rgba(100, 116, 139, 0.2);
+            padding-top: 2rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+            text-align: center;
+        }
+
+        .footer-copyright {
+            color: var(--slate-500);
+            font-size: 0.875rem;
+        }
+
+        .footer-made {
+            color: var(--slate-500);
+            font-size: 0.875rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .footer-made svg {
+            width: 16px;
+            height: 16px;
+            color: var(--rose-400);
+            fill: var(--rose-400);
+        }
+
+        .footer-made span:last-child {
+            color: var(--cyan-400);
+            font-weight: 600;
+        }
+
+        /* Reveal Animation */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--slate-950);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, var(--cyan-500), var(--purple-500));
+            border-radius: 4px;
+        }
+
+        /* Selection */
+        ::selection {
+            background: rgba(6, 182, 212, 0.3);
+            color: white;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            nav {
+                display: none;
+            }
+
+            .mobile-menu-btn {
+                display: block;
+            }
+
+            section {
+                padding: 4rem 1rem;
+            }
+
+            .hero-stats {
+                grid-template-columns: 1fr;
+            }
+
+            .timeline-line {
+                display: none;
+            }
+
+            .tabs {
+                justify-content: center;
+            }
+
+            .tab-btn {
+                padding: 0.625rem 1rem;
+                font-size: 0.875rem;
+            }
+        }
+
+        /* Mobile Menu */
+        .mobile-menu {
+            display: none;
+            position: fixed;
+            top: 70px;
+            left: 1rem;
+            right: 1rem;
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(6, 182, 212, 0.2);
+            border-radius: 16px;
+            padding: 1rem;
+            z-index: 999;
+        }
+
+        .mobile-menu.active {
+            display: block;
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .mobile-menu a {
+            display: block;
+            padding: 0.75rem 1rem;
+            color: var(--slate-300);
+            text-decoration: none;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .mobile-menu a:hover {
+            background: rgba(6, 182, 212, 0.1);
+            color: var(--cyan-400);
+        }
+    </style>
+<base target="_blank">
+</head>
+<body>
+    <!-- Background Animation -->
+    <div class="bg-animation">
+        <div class="bg-gradient"></div>
+        <div class="bg-orb bg-orb-1"></div>
+        <div class="bg-orb bg-orb-2"></div>
+        <div class="bg-grid"></div>
+        <!-- Particles -->
+        <div class="particle" style="left: 10%; top: 20%; animation-delay: 0s;"></div>
+        <div class="particle" style="left: 20%; top: 60%; animation-delay: 0.5s;"></div>
+        <div class="particle" style="left: 35%; top: 30%; animation-delay: 1s;"></div>
+        <div class="particle" style="left: 50%; top: 70%; animation-delay: 1.5s;"></div>
+        <div class="particle" style="left: 65%; top: 25%; animation-delay: 2s;"></div>
+        <div class="particle" style="left: 80%; top: 55%; animation-delay: 2.5s;"></div>
+        <div class="particle" style="left: 90%; top: 40%; animation-delay: 3s;"></div>
+    </div>
+
+    <!-- Header -->
+    <header id="header">
+        <div class="header-content">
+            <a href="#" class="logo">
+                <div class="logo-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                    </svg>
+                </div>
+                <div class="logo-text">
+                    <span class="logo-main">DATAFLOW</span>
+                    <span class="logo-sub">IA</span>
+                </div>
+            </a>
+            <nav>
+                <a href="#hero">Inicio</a>
+                <a href="#segments">Segmentos</a>
+                <a href="#best-niche">Mejor Nicho</a>
+                <a href="#value">Propuesta</a>
+                <a href="#strategies">Estrategias</a>
+                <a href="#barriers">Barreras</a>
+            </nav>
+            <button class="mobile-menu-btn" onclick="toggleMobileMenu()">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="3" y1="12" x2="21" y2="12"></line>
+                    <line x1="3" y1="6" x2="21" y2="6"></line>
+                    <line x1="3" y1="18" x2="21" y2="18"></line>
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- Mobile Menu -->
+    <div class="mobile-menu" id="mobileMenu">
+        <a href="#hero" onclick="toggleMobileMenu()">Inicio</a>
+        <a href="#segments" onclick="toggleMobileMenu()">Segmentos</a>
+        <a href="#best-niche" onclick="toggleMobileMenu()">Mejor Nicho</a>
+        <a href="#value" onclick="toggleMobileMenu()">Propuesta de Valor</a>
+        <a href="#strategies" onclick="toggleMobileMenu()">Estrategias</a>
+        <a href="#barriers" onclick="toggleMobileMenu()">Barreras</a>
+    </div>
+
+    <!-- Hero Section -->
+    <section class="hero" id="hero">
+        <div class="badge">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+            </svg>
+            Análisis Estratégico 2026
+        </div>
+        <h1>
+            Emprendimiento de<br>
+            <span class="gradient-text">Impresoras 3D</span>
+        </h1>
+        <p class="section-description">
+            Análisis completo de mercado, nichos rentables, estrategias de entrada 
+            y factores críticos de éxito para emprendedores en la industria de impresión 3D
+        </p>
+        
+        <div class="hero-stats">
+            <div class="stat-card reveal">
+                <div class="stat-icon" style="background: linear-gradient(135deg, #22d3ee, #06b6d4);">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                </div>
+                <div class="stat-value">$10.4B</div>
+                <div class="stat-label">Mercado Global 2026</div>
+                <div class="stat-desc">Valor proyectado del mercado</div>
+            </div>
+            
+            <div class="stat-card reveal">
+                <div class="stat-icon" style="background: linear-gradient(135deg, #a855f7, #7c3aed);">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+                    </svg>
+                </div>
+                <div class="stat-value">23.5%</div>
+                <div class="stat-label">CAGR 2026-2030</div>
+                <div class="stat-desc">Crecimiento anual compuesto</div>
+            </div>
+            
+            <div class="stat-card reveal">
+                <div class="stat-icon" style="background: linear-gradient(135deg, #34d399, #10b981);">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
+                    </svg>
+                </div>
+                <div class="stat-value">$50k-150k</div>
+                <div class="stat-label">Inversión Inicial</div>
+                <div class="stat-desc">Rango recomendado</div>
+            </div>
+        </div>
+
+        <a href="#segments" class="scroll-indicator">
+            <span>Explorar Análisis</span>
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+        </a>
+    </section>
+
+    <!-- Market Segments Section -->
+    <section id="segments">
+        <div class="section-header reveal">
+            <div class="badge">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                </svg>
+                Análisis de Mercado
+            </div>
+            <h2>Análisis de <span class="gradient-text">Segmentos de Mercado</span></h2>
+            <p class="section-description">
+                Comparación de los principales nichos de impresión 3D según tamaño, 
+                crecimiento, márgenes y nivel de competencia
+            </p>
+        </div>
+
+        <!-- Segment Overview -->
+        <div class="info-box reveal" style="margin-bottom: 3rem;">
+            <div style="display: flex; justify-content: center; gap: 2rem; flex-wrap: wrap;">
+                <div style="text-align: center;">
+                    <div style="width: 64px; height: 64px; background: linear-gradient(135deg, #34d399, #10b981); border-radius: 16px; display: flex; align-items: center; justify-content: center; margin-bottom: 0.5rem;">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#020617" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+                    </div>
+                    <div style="font-size: 0.875rem; color: var(--slate-300);">Salud/Dental</div>
+                    <div style="font-size: 0.75rem; color: var(--emerald-400); background: rgba(16, 185, 129, 0.2); padding: 0.25rem 0.5rem; border-radius: 9999px; display: inline-block; margin-top: 0.25rem;">95/100</div>
+                </div>
+                <div style="text-align: center;">
+                    <div style="width: 64px; height: 64px; background: linear-gradient(135deg, #a855f7, #7c3aed); border-radius: 16px; display: flex; align-items: center; justify-content: center; margin-bottom: 0.5rem;">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#020617" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
+                    </div>
+                    <div style="font-size: 0.875rem; color: var(--slate-300);">Joyería/Moda</div>
+                    <div style="font-size: 0.75rem; color: var(--purple-400); background: rgba(168, 85, 247, 0.2); padding: 0.25rem 0.5rem; border-radius: 9999px; display: inline-block; margin-top: 0.25rem;">92/100</div>
+                </div>
+                <div style="text-align: center;">
+                    <div style="width: 64px; height: 64px; background: linear-gradient(135deg, #60a5fa, #3b82f6); border-radius: 16px; display: flex; align-items: center; justify-content: center; margin-bottom: 0.5rem;">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#020617" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c3 3 9 3 12 0v-5"></path></svg>
+                    </div>
+                    <div style="font-size: 0.875rem; color: var(--slate-300);">Educación</div>
+                    <div style="font-size: 0.75rem; color: var(--cyan-400); background: rgba(59, 130, 246, 0.2); padding: 0.25rem 0.5rem; border-radius: 9999px; display: inline-block; margin-top: 0.25rem;">78/100</div>
+                </div>
+                <div style="text-align: center;">
+                    <div style="width: 64px; height: 64px; background: linear-gradient(135deg, #fbbf24, #f59e0b); border-radius: 16px; display: flex; align-items: center; justify-content: center; margin-bottom: 0.5rem;">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#020617" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 22h20"></path><path d="M2 6h20"></path><path d="M12 2v20"></path><path d="M12 6l8-4"></path><path d="M12 6L4 2"></path></svg>
+                    </div>
+                    <div style="font-size: 0.875rem; color: var(--slate-300);">Manufactura</div>
+                    <div style="font-size: 0.75rem; color: var(--amber-400); background: rgba(251, 191, 36, 0.2); padding: 0.25rem 0.5rem; border-radius: 9999px; display: inline-block; margin-top: 0.25rem;">82/100</div>
+                </div>
+                <div style="text-align: center;">
+                    <div style="width: 64px; height: 64px; background: linear-gradient(135deg, #fb7185, #e11d48); border-radius: 16px; display: flex; align-items: center; justify-content: center; margin-bottom: 0.5rem;">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#020617" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
+                    </div>
+                    <div style="font-size: 0.875rem; color: var(--slate-300);">Consumo/Hobbies</div>
+                    <div style="font-size: 0.75rem; color: var(--rose-400); background: rgba(251, 113, 133, 0.2); padding: 0.25rem 0.5rem; border-radius: 9999px; display: inline-block; margin-top: 0.25rem;">68/100</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cards Grid -->
+        <div class="cards-grid">
+            <!-- Salud/Dental -->
+            <div class="card-3d reveal">
+                <div class="card-inner">
+                    <div class="card-header">
+                        <div class="card-icon" style="background: linear-gradient(135deg, #34d399, #10b981);">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+                        </div>
+                        <span class="card-badge" style="background: rgba(16, 185, 129, 0.2); color: #34d399; border-color: rgba(16, 185, 129, 0.3);">Score: 95/100</span>
+                    </div>
+                    <h3 class="card-title">Salud/Dental</h3>
+                    <div class="card-stats">
+                        <div class="card-stat"><div class="card-stat-label">Tamaño</div><div class="card-stat-value">$2.8B</div></div>
+                        <div class="card-stat"><div class="card-stat-label">Crecimiento</div><div class="card-stat-value">28%</div></div>
+                        <div class="card-stat"><div class="card-stat-label">Margen</div><div class="card-stat-value">45-60%</div></div>
+                        <div class="card-stat"><div class="card-stat-label">Competencia</div><div class="card-stat-value">Media</div></div>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-header"><span>Potencial de Rentabilidad</span><span>95%</span></div>
+                        <div class="progress-track"><div class="progress-fill" style="background: linear-gradient(90deg, #34d399, #10b981); width: 95%;"></div></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Joyería/Moda -->
+            <div class="card-3d reveal">
+                <div class="card-inner">
+                    <div class="card-header">
+                        <div class="card-icon" style="background: linear-gradient(135deg, #a855f7, #7c3aed);">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
+                        </div>
+                        <span class="card-badge" style="background: rgba(168, 85, 247, 0.2); color: #c084fc; border-color: rgba(168, 85, 247, 0.3);">Score: 92/100</span>
+                    </div>
+                    <h3 class="card-title">Joyería/Moda</h3>
+                    <div class="card-stats">
+                        <div class="card-stat"><div class="card-stat-label">Tamaño</div><div class="card-stat-value">$1.2B</div></div>
+                        <div class="card-stat"><div class="card-stat-label">Crecimiento</div><div class="card-stat-value">32%</div></div>
+                        <div class="card-stat"><div class="card-stat-label">Margen</div><div class="card-stat-value">50-70%</div></div>
+                        <div class="card-stat"><div class="card-stat-label">Competencia</div><div class="card-stat-value">Baja</div></div>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-header"><span>Potencial de Rentabilidad</span><span>92%</span></div>
+                        <div class="progress-track"><div class="progress-fill" style="background: linear-gradient(90deg, #a855f7, #7c3aed); width: 92%;"></div></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Educación -->
+            <div class="card-3d reveal">
+                <div class="card-inner">
+                    <div class="card-header">
+                        <div class="card-icon" style="background: linear-gradient(135deg, #60a5fa, #3b82f6);">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c3 3 9 3 12 0v-5"></path></svg>
+                        </div>
+                        <span class="card-badge" style="background: rgba(59, 130, 246, 0.2); color: #60a5fa; border-color: rgba(59, 130, 246, 0.3);">Score: 78/100</span>
+                    </div>
+                    <h3 class="card-title">Educación</h3>
+                    <div class="card-stats">
+                        <div class="card-stat"><div class="card-stat-label">Tamaño</div><div class="card-stat-value">$1.5B</div></div>
+                        <div class="card-stat"><div class="card-stat-label">Crecimiento</div><div class="card-stat-value">18%</div></div>
+                        <div class="card-stat"><div class="card-stat-label">Margen</div><div class="card-stat-value">25-35%</div></div>
+                        <div class="card-stat"><div class="card-stat-label">Competencia</div><div class="card-stat-value">Alta</div></div>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-header"><span>Potencial de Rentabilidad</span><span>78%</span></div>
+                        <div class="progress-track"><div class="progress-fill" style="background: linear-gradient(90deg, #60a5fa, #3b82f6); width: 78%;"></div></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Manufactura -->
+            <div class="card-3d reveal">
+                <div class="card-inner">
+                    <div class="card-header">
+                        <div class="card-icon" style="background: linear-gradient(135deg, #fbbf24, #f59e0b);">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M2 22h20"></path><path d="M2 6h20"></path><path d="M12 2v20"></path><path d="M12 6l8-4"></path><path d="M12 6L4 2"></path></svg>
+                        </div>
+                        <span class="card-badge" style="background: rgba(251, 191, 36, 0.2); color: #fbbf24; border-color: rgba(251, 191, 36, 0.3);">Score: 82/100</span>
+                    </div>
+                    <h3 class="card-title">Manufactura</h3>
+                    <div class="card-stats">
+                        <div class="card-stat"><div class="card-stat-label">Tamaño</div><div class="card-stat-value">$4.2B</div></div>
+                        <div class="card-stat"><div class="card-stat-label">Crecimiento</div><div class="card-stat-value">22%</div></div>
+                        <div class="card-stat"><div class="card-stat-label">Margen</div><div class="card-stat-value">30-45%</div></div>
+                        <div class="card-stat"><div class="card-stat-label">Competencia</div><div class="card-stat-value">Alta</div></div>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-header"><span>Potencial de Rentabilidad</span><span>82%</span></div>
+                        <div class="progress-track"><div class="progress-fill" style="background: linear-gradient(90deg, #fbbf24, #f59e0b); width: 82%;"></div></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Consumo/Hobbies -->
+            <div class="card-3d reveal">
+                <div class="card-inner">
+                    <div class="card-header">
+                        <div class="card-icon" style="background: linear-gradient(135deg, #fb7185, #e11d48);">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
+                        </div>
+                        <span class="card-badge" style="background: rgba(251, 113, 133, 0.2); color: #fb7185; border-color: rgba(251, 113, 133, 0.3);">Score: 68/100</span>
+                    </div>
+                    <h3 class="card-title">Consumo/Hobbies</h3>
+                    <div class="card-stats">
+                        <div class="card-stat"><div class="card-stat-label">Tamaño</div><div class="card-stat-value">$800M</div></div>
+                        <div class="card-stat"><div class="card-stat-label">Crecimiento</div><div class="card-stat-value">15%</div></div>
+                        <div class="card-stat"><div class="card-stat-label">Margen</div><div class="card-stat-value">20-30%</div></div>
+                        <div class="card-stat"><div class="card-stat-label">Competencia</div><div class="card-stat-value">Muy Alta</div></div>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-header"><span>Potencial de Rentabilidad</span><span>68%</span></div>
+                        <div class="progress-track"><div class="progress-fill" style="background: linear-gradient(90deg, #fb7185, #e11d48); width: 68%;"></div></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Summary Stats -->
+        <div class="stats-row reveal">
+            <div class="stat-box">
+                <svg class="stat-box-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg>
+                <div class="stat-box-value">23%</div>
+                <div class="stat-box-label">Crecimiento Promedio</div>
+            </div>
+            <div class="stat-box">
+                <svg class="stat-box-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                <div class="stat-box-value">34%</div>
+                <div class="stat-box-label">Margen Promedio</div>
+            </div>
+            <div class="stat-box">
+                <svg class="stat-box-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+                <div class="stat-box-value">5</div>
+                <div class="stat-box-label">Segmentos Analizados</div>
+            </div>
+            <div class="stat-box">
+                <svg class="stat-box-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+                <div class="stat-box-value">$10.7B</div>
+                <div class="stat-box-label">Mercado Total</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Best Niche Section -->
+    <section id="best-niche">
+        <div class="section-header reveal">
+            <div class="badge" style="background: rgba(16, 185, 129, 0.1); border-color: rgba(16, 185, 129, 0.3); color: var(--emerald-400);">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path><path d="M4 22h16"></path><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path></svg>
+                Recomendación Principal
+            </div>
+            <h2>Mejor Nicho: <span style="color: var(--emerald-400);">Salud/Dental</span></h2>
+            <p class="section-description">
+                El segmento con mayor potencial de rentabilidad y crecimiento sostenible
+            </p>
+        </div>
+
+        <div class="two-column">
+            <!-- Ventajas Clave -->
+            <div class="feature-card reveal">
+                <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem;">
+                    <div class="feature-icon" style="background: linear-gradient(135deg, #34d399, #10b981); margin-bottom: 0;">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#020617" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"></path></svg>
+                    </div>
+                    <div>
+                        <h3 style="font-size: 1.5rem; font-weight: 700; color: white;">Ventajas Clave</h3>
+                        <p style="font-size: 0.875rem; color: var(--emerald-400);">Factores diferenciadores</p>
+                    </div>
+                </div>
+
+                <div class="list-item">
+                    <div class="list-icon" style="background: rgba(16, 185, 129, 0.2);">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+                    </div>
+                    <span class="list-text">Márgenes más altos del mercado (45-60%)</span>
+                </div>
+                <div class="list-item">
+                    <div class="list-icon" style="background: rgba(16, 185, 129, 0.2);">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+                    </div>
+                    <span class="list-text">Demanda constante y recurrente</span>
+                </div>
+                <div class="list-item">
+                    <div class="list-icon" style="background: rgba(16, 185, 129, 0.2);">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+                    </div>
+                    <span class="list-text">Clientes dispuestos a pagar premium</span>
+                </div>
+                <div class="list-item">
+                    <div class="list-icon" style="background: rgba(16, 185, 129, 0.2);">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+                    </div>
+                    <span class="list-text">Barreras de entrada protegen el negocio</span>
+                </div>
+                <div class="list-item">
+                    <div class="list-icon" style="background: rgba(16, 185, 129, 0.2);">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+                    </div>
+                    <span class="list-text">Crecimiento del 28% anual</span>
+                </div>
+                <div class="list-item">
+                    <div class="list-icon" style="background: rgba(16, 185, 129, 0.2);">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+                    </div>
+                    <span class="list-text">Menos sensible a recesiones económicas</span>
+                </div>
+
+                <!-- Stats Summary -->
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid rgba(16, 185, 129, 0.2);">
+                    <div style="text-align: center;">
+                        <div style="font-size: 1.5rem; font-weight: 800; color: var(--emerald-400);">45-60%</div>
+                        <div style="font-size: 0.75rem; color: var(--slate-400);">Margen</div>
+                    </div>
+                    <div style="text-align: center;">
+                        <div style="font-size: 1.5rem; font-weight: 800; color: var(--emerald-400);">28%</div>
+                        <div style="font-size: 0.75rem; color: var(--slate-400);">Crecimiento</div>
+                    </div>
+                    <div style="text-align: center;">
+                        <div style="font-size: 1.5rem; font-weight: 800; color: var(--emerald-400);">$2.8B</div>
+                        <div style="font-size: 0.75rem; color: var(--slate-400);">Tamaño</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Aplicaciones Específicas -->
+            <div class="feature-card reveal">
+                <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem;">
+                    <div class="feature-icon" style="background: linear-gradient(135deg, #22d3ee, #06b6d4); margin-bottom: 0;">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#020617" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="6"></circle><circle cx="12" cy="12" r="2"></circle></svg>
+                    </div>
+                    <div>
+                        <h3 style="font-size: 1.5rem; font-weight: 700; color: white;">Aplicaciones Específicas</h3>
+                        <p style="font-size: 0.875rem; color: var(--cyan-400);">Casos de uso rentables</p>
+                    </div>
+                </div>
+
+                <div style="display: grid; gap: 0.75rem;">
+                    <div class="list-item">
+                        <div style="width: 8px; height: 8px; background: var(--cyan-400); border-radius: 50%; flex-shrink: 0; margin-top: 0.5rem;"></div>
+                        <span class="list-text">Coronas y puentes dentales</span>
+                    </div>
+                    <div class="list-item">
+                        <div style="width: 8px; height: 8px; background: var(--cyan-400); border-radius: 50%; flex-shrink: 0; margin-top: 0.5rem;"></div>
+                        <span class="list-text">Alineadores invisibles (tipo Invisalign)</span>
+                    </div>
+                    <div class="list-item">
+                        <div style="width: 8px; height: 8px; background: var(--cyan-400); border-radius: 50%; flex-shrink: 0; margin-top: 0.5rem;"></div>
+                        <span class="list-text">Guías quirúrgicas personalizadas</span>
+                    </div>
+                    <div class="list-item">
+                        <div style="width: 8px; height: 8px; background: var(--cyan-400); border-radius: 50%; flex-shrink: 0; margin-top: 0.5rem;"></div>
+                        <span class="list-text">Modelos de planificación</span>
+                    </div>
+                    <div class="list-item">
+                        <div style="width: 8px; height: 8px; background: var(--cyan-400); border-radius: 50%; flex-shrink: 0; margin-top: 0.5rem;"></div>
+                        <span class="list-text">Prótesis dentales</span>
+                    </div>
+                    <div class="list-item">
+                        <div style="width: 8px; height: 8px; background: var(--cyan-400); border-radius: 50%; flex-shrink: 0; margin-top: 0.5rem;"></div>
+                        <span class="list-text">Implantes personalizados</span>
+                    </div>
+                </div>
+
+                <!-- Revenue Potential -->
+                <div style="margin-top: 1.5rem; padding: 1rem; background: linear-gradient(135deg, rgba(6, 182, 212, 0.1), rgba(16, 185, 129, 0.1)); border: 1px solid rgba(6, 182, 212, 0.2); border-radius: 12px;">
+                    <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.5rem;">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"></path><path d="M9 18h6"></path><path d="M10 22h4"></path></svg>
+                        <span style="font-weight: 600; color: white;">Potencial de Ingresos</span>
+                    </div>
+                    <p style="font-size: 0.875rem; color: var(--slate-400);">Los servicios dentales 3D pueden generar ingresos recurrentes mensuales de $15k-$50k por clínica asociada.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Estrategia Recomendada -->
+        <div class="info-box reveal" style="margin-top: 2rem;">
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 1.5rem;">
+                <div style="width: 64px; height: 64px; background: linear-gradient(135deg, #fbbf24, #f59e0b); border-radius: 16px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#020617" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"></path><path d="M9 18h6"></path><path d="M10 22h4"></path></svg>
+                </div>
+                <div style="flex: 1; min-width: 250px;">
+                    <h3 style="font-size: 1.25rem; font-weight: 700; color: white; margin-bottom: 0.5rem;">Estrategia Recomendada</h3>
+                    <p style="color: var(--slate-400); line-height: 1.6;">Comenzar con servicios de coronas y puentes para clínicas dentales locales. Invertir en impresoras de resina dental certificada ($30k-50k). Expandir gradualmente a alineadores y guías quirúrgicas conforme se gana experiencia y capital.</p>
+                </div>
+                <button style="padding: 0.875rem 1.5rem; background: linear-gradient(135deg, #34d399, #10b981); color: var(--slate-950); font-weight: 600; border: none; border-radius: 12px; cursor: pointer; display: flex; align-items: center; gap: 0.5rem; transition: all 0.3s ease; flex-shrink: 0;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+                    Ver Plan Detallado
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Value Proposition Section -->
+    <section id="value">
+        <div class="section-header reveal">
+            <div class="badge">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
+                Diferenciación Competitiva
+            </div>
+            <h2>Propuesta de <span class="gradient-text">Valor</span></h2>
+            <p class="section-description">
+                Diferenciadores clave para destacar en el mercado y construir 
+                una ventaja competitiva sostenible
+            </p>
+        </div>
+
+        <div class="feature-grid">
+            <!-- Especialización Vertical -->
+            <div class="feature-card reveal">
+                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem;">
+                    <div class="feature-icon" style="background: linear-gradient(135deg, #34d399, #10b981); margin-bottom: 0;">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#020617" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
+                    </div>
+                    <span style="font-size: 0.75rem; font-weight: 600; padding: 0.25rem 0.75rem; background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3); border-radius: 9999px;">Impacto Alto</span>
+                </div>
+                <h3 class="feature-title">Especialización Vertical</h3>
+                <p class="feature-desc">Enfoque exclusivo en un nicho específico con soluciones personalizadas que abordan necesidades particulares del mercado dental.</p>
+            </div>
+
+            <!-- Servicio Integral -->
+            <div class="feature-card reveal">
+                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem;">
+                    <div class="feature-icon" style="background: linear-gradient(135deg, #22d3ee, #06b6d4); margin-bottom: 0;">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#020617" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7.5 4.27 9 5.15"></path><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"></path><path d="m3.3 7 8.7 5 8.7-5"></path><path d="M12 22V12"></path></svg>
+                    </div>
+                    <span style="font-size: 0.75rem; font-weight: 600; padding: 0.25rem 0.75rem; background: rgba(6, 182, 212, 0.2); color: #22d3ee; border: 1px solid rgba(6, 182, 212, 0.3); border-radius: 9999px;">Impacto Alto</span>
+                </div>
+                <h3 class="feature-title">Servicio Integral</h3>
+                <p class="feature-desc">Desde diseño 3D hasta post-procesamiento y acabados premium. Entrega lista para uso clínico sin intermediarios.</p>
+            </div>
+
+            <!-- Rapidez de Entrega -->
+            <div class="feature-card reveal">
+                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem;">
+                    <div class="feature-icon" style="background: linear-gradient(135deg, #fbbf24, #f59e0b); margin-bottom: 0;">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#020617" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                    </div>
+                    <span style="font-size: 0.75rem; font-weight: 600; padding: 0.25rem 0.75rem; background: rgba(251, 191, 36, 0.2); color: #fbbf24; border: 1px solid rgba(251, 191, 36, 0.3); border-radius: 9999px;">Impacto Medio</span>
+                </div>
+                <h3 class="feature-title">Rapidez de Entrega</h3>
+                <p class="feature-desc">Producción en 24-48h vs 7-14 días de competencia tradicional. Ventaja competitiva significativa para clínicas.</p>
+            </div>
+
+            <!-- Materiales Premium -->
+            <div class="feature-card reveal">
+                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem;">
+                    <div class="feature-icon" style="background: linear-gradient(135deg, #a855f7, #7c3aed); margin-bottom: 0;">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#020617" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
+                    </div>
+                    <span style="font-size: 0.75rem; font-weight: 600; padding: 0.25rem 0.75rem; background: rgba(168, 85, 247, 0.2); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.3); border-radius: 9999px;">Impacto Alto</span>
+                </div>
+                <h3 class="feature-title">Materiales Premium</h3>
+                <p class="feature-desc">Resinas biocompatibles, metales preciosos y materiales certificados que cumplen normativas médicas internacionales.</p>
+            </div>
+        </div>
+
+        <!-- Ventaja Competitiva Sostenible -->
+        <div class="info-box reveal" style="margin-top: 3rem;">
+            <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem;">
+                <div style="width: 56px; height: 56px; background: linear-gradient(135deg, #22d3ee, #a855f7); border-radius: 14px; display: flex; align-items: center; justify-content: center;">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#020617" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline><polyline points="17 6 23 6 23 12"></polyline></svg>
+                </div>
+                <h3 style="font-size: 1.5rem; font-weight: 700; color: white;">Ventaja Competitiva Sostenible</h3>
+            </div>
+            <p style="color: var(--slate-400); line-height: 1.7; margin-bottom: 2rem;">
+                La combinación de <span style="color: var(--cyan-400); font-weight: 600;">especialización vertical</span> 
+                (enfoque exclusivo en salud/dental) + <span style="color: var(--cyan-400); font-weight: 600;">servicio integral</span> 
+                (diseño, impresión, acabados) + <span style="color: var(--cyan-400); font-weight: 600;">materiales certificados</span> 
+                crea una barrera de entrada significativa y justifica un pricing premium del 30-50% sobre 
+                competidores generalistas.
+            </p>
+            <div class="stats-row" style="margin-top: 0;">
+                <div class="stat-box">
+                    <svg class="stat-box-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg>
+                    <div class="stat-box-value">30-50%</div>
+                    <div class="stat-box-label">Premium sobre competencia</div>
+                </div>
+                <div class="stat-box">
+                    <svg class="stat-box-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+                    <div class="stat-box-value">85%+</div>
+                    <div class="stat-box-label">Tasa de retención</div>
+                </div>
+                <div class="stat-box">
+                    <svg class="stat-box-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M7 11l5-5m0 0l5 5m-5-5v12"></path></svg>
+                    <div class="stat-box-value">3-6x</div>
+                    <div class="stat-box-label">LTV vs CAC</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Insight Clave -->
+        <div class="info-box reveal info-box-highlight" style="margin-top: 2rem;">
+            <div style="display: flex; align-items: flex-start; gap: 1rem;">
+                <div style="width: 48px; height: 48px; background: rgba(251, 191, 36, 0.2); border-radius: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                </div>
+                <div>
+                    <h4 style="font-size: 1.125rem; font-weight: 600; color: white; margin-bottom: 0.5rem;">Insight Clave</h4>
+                    <p style="color: var(--slate-400); line-height: 1.6;">Los clientes del sector dental priorizan la calidad, certificaciones y tiempos de entrega sobre el precio. Esto permite mantener márgenes saludables mientras se construye relaciones a largo plazo basadas en la confiabilidad.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Market Entry Strategies Section -->
+    <section id="strategies">
+        <div class="section-header reveal">
+            <div class="badge">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"></path><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"></path><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"></path><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"></path></svg>
+                Plan de Acción
+            </div>
+            <h2>Estrategias de <span class="gradient-text">Entrada al Mercado</span></h2>
+            <p class="section-description">
+                Plan de acción para los primeros 12-18 meses de operación
+            </p>
+        </div>
+
+        <!-- Timeline -->
+        <div class="info-box reveal" style="margin-bottom: 3rem;">
+            <div style="display: flex; align-items: center; justify-content: center; gap: 0.5rem; margin-bottom: 2rem;">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                <span style="color: var(--slate-400);">Línea de Tiempo Estratégica</span>
+            </div>
+
+            <div class="timeline-grid">
+                <!-- Fase 1 -->
+                <div class="timeline-card reveal">
+                    <div class="timeline-badge" style="background: linear-gradient(135deg, #22d3ee, #06b6d4);">
+                        <span>Fase 1</span>
+                        <span style="width: 4px; height: 4px; background: rgba(2, 6, 23, 0.5); border-radius: 50%;"></span>
+                        <span>Meses 1-6</span>
+                    </div>
+                    <ul class="timeline-list">
+                        <li>Setup de equipos y certificaciones</li>
+                        <li>Primeros 5-10 clientes locales</li>
+                        <li>Perfeccionar procesos</li>
+                        <li>Revenue objetivo: $5k-15k/mes</li>
+                    </ul>
+                </div>
+
+                <!-- Fase 2 -->
+                <div class="timeline-card reveal">
+                    <div class="timeline-badge" style="background: linear-gradient(135deg, #a855f7, #7c3aed);">
+                        <span>Fase 2</span>
+                        <span style="width: 4px; height: 4px; background: rgba(2, 6, 23, 0.5); border-radius: 50%;"></span>
+                        <span>Meses 7-12</span>
+                    </div>
+                    <ul class="timeline-list">
+                        <li>Expansión a 20-30 clientes</li>
+                        <li>Segunda impresora</li>
+                        <li>Marketing digital activo</li>
+                        <li>Revenue objetivo: $20k-40k/mes</li>
+                    </ul>
+                </div>
+
+                <!-- Fase 3 -->
+                <div class="timeline-card reveal">
+                    <div class="timeline-badge" style="background: linear-gradient(135deg, #34d399, #10b981);">
+                        <span>Fase 3</span>
+                        <span style="width: 4px; height: 4px; background: rgba(2, 6, 23, 0.5); border-radius: 50%;"></span>
+                        <span>Meses 13-18</span>
+                    </div>
+                    <ul class="timeline-list">
+                        <li>40-60 clientes recurrentes</li>
+                        <li>Equipo de 2-3 personas</li>
+                        <li>Expansión regional</li>
+                        <li>Revenue objetivo: $50k-80k/mes</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="info-box reveal">
+            <div class="tabs">
+                <button class="tab-btn active" onclick="switchTab('marketing')">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l18-5v12L3 14v-3z"></path><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"></path></svg>
+                    Marketing
+                </button>
+                <button class="tab-btn" onclick="switchTab('distribution')">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"></rect><path d="M2 10h20"></path></svg>
+                    Distribución
+                </button>
+                <button class="tab-btn" onclick="switchTab('pricing')">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10"></path><path d="M7 12h10"></path><path d="M7 17h10"></path><path d="M3 7h.01"></path><path d="M3 12h.01"></path><path d="M3 17h.01"></path></svg>
+                    Pricing
+                </button>
+            </div>
+
+            <!-- Marketing Tab -->
+            <div id="marketing" class="tab-content active">
+                <div class="two-column">
+                    <div>
+                        <h3 style="font-size: 1.25rem; font-weight: 700; color: white; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l18-5v12L3 14v-3z"></path><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"></path></svg>
+                            Estrategia de Marketing
+                        </h3>
+                        <div class="list-item">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; margin-top: 0.25rem;"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                            <span class="list-text">Marketing de contenido técnico (YouTube, LinkedIn)</span>
+                        </div>
+                        <div class="list-item">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; margin-top: 0.25rem;"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                            <span class="list-text">Partnerships con clínicas dentales / joyerías</span>
+                        </div>
+                        <div class="list-item">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; margin-top: 0.25rem;"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                            <span class="list-text">Demostraciones en ferias especializadas</span>
+                        </div>
+                        <div class="list-item">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; margin-top: 0.25rem;"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                            <span class="list-text">SEO local + Google Ads segmentado</span>
+                        </div>
+                    </div>
+                    <div class="info-box" style="background: rgba(15, 23, 42, 0.8);">
+                        <h4 style="font-size: 1rem; font-weight: 600; color: white; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+                            Presupuesto Sugerido
+                        </h4>
+                        <div style="margin-bottom: 1rem;">
+                            <div style="display: flex; justify-content: space-between; font-size: 0.875rem; margin-bottom: 0.5rem;">
+                                <span style="color: var(--slate-400);">Meses 1-6</span>
+                                <span style="color: var(--cyan-400); font-weight: 600;">$2k-3k/mes</span>
+                            </div>
+                            <div class="progress-track"><div class="progress-fill" style="background: linear-gradient(90deg, #22d3ee, #06b6d4); width: 30%;"></div></div>
+                        </div>
+                        <div style="margin-bottom: 1rem;">
+                            <div style="display: flex; justify-content: space-between; font-size: 0.875rem; margin-bottom: 0.5rem;">
+                                <span style="color: var(--slate-400);">Meses 7-12</span>
+                                <span style="color: var(--purple-400); font-weight: 600;">$5k-8k/mes</span>
+                            </div>
+                            <div class="progress-track"><div class="progress-fill" style="background: linear-gradient(90deg, #a855f7, #7c3aed); width: 60%;"></div></div>
+                        </div>
+                        <div>
+                            <div style="display: flex; justify-content: space-between; font-size: 0.875rem; margin-bottom: 0.5rem;">
+                                <span style="color: var(--slate-400);">Meses 13-18</span>
+                                <span style="color: var(--emerald-400); font-weight: 600;">$10k-15k/mes</span>
+                            </div>
+                            <div class="progress-track"><div class="progress-fill" style="background: linear-gradient(90deg, #34d399, #10b981); width: 90%;"></div></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Distribution Tab -->
+            <div id="distribution" class="tab-content">
+                <div class="feature-grid">
+                    <div class="feature-card">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom: 1rem;"><rect x="2" y="5" width="20" height="14" rx="2"></rect><path d="M2 10h20"></path></svg>
+                        <h4 style="font-size: 1.125rem; font-weight: 700; color: white; margin-bottom: 0.5rem;">Directo</h4>
+                        <p style="color: var(--slate-400); font-size: 0.9375rem; margin-bottom: 1rem;">Ventas directas a clínicas y laboratorios</p>
+                        <span style="font-size: 0.75rem; color: var(--cyan-400); background: rgba(6, 182, 212, 0.1); padding: 0.25rem 0.75rem; border-radius: 9999px;">Mayor margen</span>
+                    </div>
+                    <div class="feature-card">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#a855f7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom: 1rem;"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                        <h4 style="font-size: 1.125rem; font-weight: 700; color: white; margin-bottom: 0.5rem;">Partnerships</h4>
+                        <p style="color: var(--slate-400); font-size: 0.9375rem; margin-bottom: 1rem;">Alianzas con distribuidores especializados</p>
+                        <span style="font-size: 0.75rem; color: var(--purple-400); background: rgba(168, 85, 247, 0.1); padding: 0.25rem 0.75rem; border-radius: 9999px;">Menor margen, mayor alcance</span>
+                    </div>
+                    <div class="feature-card">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom: 1rem;"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
+                        <h4 style="font-size: 1.125rem; font-weight: 700; color: white; margin-bottom: 0.5rem;">Online</h4>
+                        <p style="color: var(--slate-400); font-size: 0.9375rem; margin-bottom: 1rem;">Plataforma propia + marketplaces</p>
+                        <span style="font-size: 0.75rem; color: var(--emerald-400); background: rgba(16, 185, 129, 0.1); padding: 0.25rem 0.75rem; border-radius: 9999px;">Margen medio, escalable</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pricing Tab -->
+            <div id="pricing" class="tab-content">
+                <div class="two-column">
+                    <div class="info-box" style="background: rgba(15, 23, 42, 0.8);">
+                        <h4 style="font-size: 1.125rem; font-weight: 600; color: white; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+                            Estructura de Precios
+                        </h4>
+                        <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.75rem; background: rgba(2, 6, 23, 0.5); border-radius: 8px; margin-bottom: 0.5rem;">
+                            <span style="color: var(--slate-300);">Coronas dentales</span>
+                            <div>
+                                <span style="color: var(--cyan-400); font-weight: 600;">$80-150</span>
+                                <span style="color: var(--slate-500); font-size: 0.875rem; text-decoration: line-through; margin-left: 0.5rem;">$120-200</span>
+                            </div>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.75rem; background: rgba(2, 6, 23, 0.5); border-radius: 8px; margin-bottom: 0.5rem;">
+                            <span style="color: var(--slate-300);">Alineadores</span>
+                            <div>
+                                <span style="color: var(--cyan-400); font-weight: 600;">$500-1200</span>
+                                <span style="color: var(--slate-500); font-size: 0.875rem; text-decoration: line-through; margin-left: 0.5rem;">$800-1800</span>
+                            </div>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.75rem; background: rgba(2, 6, 23, 0.5); border-radius: 8px; margin-bottom: 0.5rem;">
+                            <span style="color: var(--slate-300);">Guías quirúrgicas</span>
+                            <div>
+                                <span style="color: var(--cyan-400); font-weight: 600;">$150-300</span>
+                                <span style="color: var(--slate-500); font-size: 0.875rem; text-decoration: line-through; margin-left: 0.5rem;">$250-450</span>
+                            </div>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.75rem; background: rgba(2, 6, 23, 0.5); border-radius: 8px;">
+                            <span style="color: var(--slate-300);">Modelos de planificación</span>
+                            <div>
+                                <span style="color: var(--cyan-400); font-weight: 600;">$30-80</span>
+                                <span style="color: var(--slate-500); font-size: 0.875rem; text-decoration: line-through; margin-left: 0.5rem;">$50-120</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="info-box info-box-highlight">
+                        <h4 style="font-size: 1.125rem; font-weight: 600; color: white; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline><polyline points="17 6 23 6 23 12"></polyline></svg>
+                            Estrategia de Pricing
+                        </h4>
+                        <div class="list-item">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; margin-top: 0.25rem;"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                            <span class="list-text">Precios 20-30% bajo mercado inicialmente</span>
+                        </div>
+                        <div class="list-item">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; margin-top: 0.25rem;"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                            <span class="list-text">Aumento gradual conforme crece reputación</span>
+                        </div>
+                        <div class="list-item">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; margin-top: 0.25rem;"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                            <span class="list-text">Descuentos por volumen para clientes recurrentes</span>
+                        </div>
+                        <div class="list-item">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; margin-top: 0.25rem;"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                            <span class="list-text">Paquetes mensuales para clínicas frecuentes</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Entry Barriers Section -->
+    <section id="barriers">
+        <div class="section-header reveal">
+            <div class="badge" style="background: rgba(251, 113, 133, 0.1); border-color: rgba(251, 113, 133, 0.3); color: var(--rose-400);">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                Análisis de Riesgos
+            </div>
+            <h2>Barreras de <span class="gradient-text">Entrada</span></h2>
+            <p class="section-description">
+                Desafíos principales y estrategias de mitigación para nuevos competidores
+            </p>
+        </div>
+
+        <div class="cards-grid">
+            <!-- Inversión Inicial -->
+            <div class="card-3d reveal">
+                <div class="card-inner">
+                    <div class="card-header">
+                        <div class="card-icon" style="background: linear-gradient(135deg, #fb7185, #e11d48);">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#020617" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+                        </div>
+                        <div style="text-align: right;">
+                            <span class="card-badge" style="background: rgba(251, 113, 133, 0.2); color: #fb7185; border-color: rgba(251, 113, 133, 0.3);">Alta</span>
+                            <div style="font-size: 0.75rem; color: var(--slate-500); margin-top: 0.25rem;">Costo Est.</div>
+                            <div style="color: var(--rose-400); font-weight: 600;">$50k-150k</div>
+                        </div>
+                    </div>
+                    <h3 class="card-title">Inversión Inicial</h3>
+                    <p style="color: var(--slate-400); font-size: 0.9375rem; margin-bottom: 1rem;">Equipos de alta precisión, certificaciones y materiales especializados requieren capital significativo.</p>
+                    <div style="display: flex; align-items: flex-start; gap: 0.75rem; padding: 0.75rem; background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.2); border-radius: 10px;">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; margin-top: 0.125rem;"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                        <div>
+                            <span style="font-size: 0.75rem; color: var(--emerald-400); font-weight: 600; display: block; margin-bottom: 0.25rem;">Mitigación:</span>
+                            <span style="font-size: 0.875rem; color: var(--slate-300);">Financiamiento por etapas, leasing de equipos, partnerships estratégicos</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Certificaciones -->
+            <div class="card-3d reveal">
+                <div class="card-inner">
+                    <div class="card-header">
+                        <div class="card-icon" style="background: linear-gradient(135deg, #fbbf24, #f59e0b);">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#020617" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="7"></circle><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"></polyline></svg>
+                        </div>
+                        <div style="text-align: right;">
+                            <span class="card-badge" style="background: rgba(251, 191, 36, 0.2); color: #fbbf24; border-color: rgba(251, 191, 36, 0.3);">Media-Alta</span>
+                            <div style="font-size: 0.75rem; color: var(--slate-500); margin-top: 0.25rem;">Costo Est.</div>
+                            <div style="color: var(--amber-400); font-weight: 600;">$10k-30k</div>
+                        </div>
+                    </div>
+                    <h3 class="card-title">Certificaciones</h3>
+                    <p style="color: var(--slate-400); font-size: 0.9375rem; margin-bottom: 1rem;">Normativas FDA, CE y certificaciones locales para materiales biocompatibles.</p>
+                    <div style="display: flex; align-items: flex-start; gap: 0.75rem; padding: 0.75rem; background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.2); border-radius: 10px;">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; margin-top: 0.125rem;"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                        <div>
+                            <span style="font-size: 0.75rem; color: var(--emerald-400); font-weight: 600; display: block; margin-bottom: 0.25rem;">Mitigación:</span>
+                            <span style="font-size: 0.875rem; color: var(--slate-300);">Comenzar con aplicaciones no críticas, asesoría regulatoria especializada</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Conocimiento Técnico -->
+            <div class="card-3d reveal">
+                <div class="card-inner">
+                    <div class="card-header">
+                        <div class="card-icon" style="background: linear-gradient(135deg, #22d3ee, #06b6d4);">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#020617" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+                        </div>
+                        <div style="text-align: right;">
+                            <span class="card-badge" style="background: rgba(6, 182, 212, 0.2); color: #22d3ee; border-color: rgba(6, 182, 212, 0.3);">Media</span>
+                            <div style="font-size: 0.75rem; color: var(--slate-500); margin-top: 0.25rem;">Costo Est.</div>
+                            <div style="color: var(--cyan-400); font-weight: 600;">$5k-15k</div>
+                        </div>
+                    </div>
+                    <h3 class="card-title">Conocimiento Técnico</h3>
+                    <p style="color: var(--slate-400); font-size: 0.9375rem; margin-bottom: 1rem;">Dominio de software CAD, parámetros de impresión y post-procesamiento.</p>
+                    <div style="display: flex; align-items: flex-start; gap: 0.75rem; padding: 0.75rem; background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.2); border-radius: 10px;">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; margin-top: 0.125rem;"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                        <div>
+                            <span style="font-size: 0.75rem; color: var(--emerald-400); font-weight: 600; display: block; margin-bottom: 0.25rem;">Mitigación:</span>
+                            <span style="font-size: 0.875rem; color: var(--slate-300);">Capacitación intensiva, contratación de expertos, partnerships técnicos</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tecnología -->
+            <div class="card-3d reveal">
+                <div class="card-inner">
+                    <div class="card-header">
+                        <div class="card-icon" style="background: linear-gradient(135deg, #22d3ee, #06b6d4);">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#020617" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2" ry="2"></rect><rect x="9" y="9" width="6" height="6"></rect><line x1="9" y1="1" x2="9" y2="4"></line><line x1="15" y1="1" x2="15" y2="4"></line><line x1="9" y1="20" x2="9" y2="23"></line><line x1="15" y1="20" x2="15" y2="23"></line><line x1="20" y1="9" x2="23" y2="9"></line><line x1="20" y1="14" x2="23" y2="14"></line><line x1="1" y1="9" x2="4" y2="9"></line><line x1="1" y1="14" x2="4" y2="14"></line></svg>
+                        </div>
+                        <div style="text-align: right;">
+                            <span class="card-badge" style="background: rgba(6, 182, 212, 0.2); color: #22d3ee; border-color: rgba(6, 182, 212, 0.3);">Media</span>
+                            <div style="font-size: 0.75rem; color: var(--slate-500); margin-top: 0.25rem;">Costo Est.</div>
+                            <div style="color: var(--cyan-400); font-weight: 600;">$3k-8k/año</div>
+                        </div>
+                    </div>
+                    <h3 class="card-title">Tecnología</h3>
+                    <p style="color: var(--slate-400); font-size: 0.9375rem; margin-bottom: 1rem;">Evolución rápida requiere actualización constante de equipos y software.</p>
+                    <div style="display: flex; align-items: flex-start; gap: 0.75rem; padding: 0.75rem; background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.2); border-radius: 10px;">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; margin-top: 0.125rem;"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                        <div>
+                            <span style="font-size: 0.75rem; color: var(--emerald-400); font-weight: 600; display: block; margin-bottom: 0.25rem;">Mitigación:</span>
+                            <span style="font-size: 0.875rem; color: var(--slate-300);">Contratos de mantenimiento, suscripción a actualizaciones, alquiler de equipos</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Relaciones con Clientes -->
+            <div class="card-3d reveal">
+                <div class="card-inner">
+                    <div class="card-header">
+                        <div class="card-icon" style="background: linear-gradient(135deg, #22d3ee, #06b6d4);">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#020617" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                        </div>
+                        <div style="text-align: right;">
+                            <span class="card-badge" style="background: rgba(6, 182, 212, 0.2); color: #22d3ee; border-color: rgba(6, 182, 212, 0.3);">Media</span>
+                            <div style="font-size: 0.75rem; color: var(--slate-500); margin-top: 0.25rem;">Costo Est.</div>
+                            <div style="color: var(--cyan-400); font-weight: 600;">Tiempo</div>
+                        </div>
+                    </div>
+                    <h3 class="card-title">Relaciones con Clientes</h3>
+                    <p style="color: var(--slate-400); font-size: 0.9375rem; margin-bottom: 1rem;">Construir confianza en el sector dental requiere tiempo y referencias.</p>
+                    <div style="display: flex; align-items: flex-start; gap: 0.75rem; padding: 0.75rem; background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.2); border-radius: 10px;">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; margin-top: 0.125rem;"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                        <div>
+                            <span style="font-size: 0.75rem; color: var(--emerald-400); font-weight: 600; display: block; margin-bottom: 0.25rem;">Mitigación:</span>
+                            <span style="font-size: 0.875rem; color: var(--slate-300);">Programa de referidos, casos de éxito documentados, garantías de calidad</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Risk Assessment -->
+        <div class="info-box reveal" style="margin-top: 3rem; border-color: rgba(251, 191, 36, 0.3); background: rgba(251, 191, 36, 0.05);">
+            <div style="display: flex; align-items: flex-start; gap: 1rem;">
+                <div style="width: 48px; height: 48px; background: rgba(251, 191, 36, 0.2); border-radius: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                </div>
+                <div>
+                    <h3 style="font-size: 1.25rem; font-weight: 700; color: white; margin-bottom: 0.5rem;">Evaluación de Riesgo General</h3>
+                    <p style="color: var(--slate-400); line-height: 1.6; margin-bottom: 1rem;">Las barreras de entrada son <span style="color: var(--amber-400); font-weight: 600;">moderadas a altas</span>, lo que protege a los actores establecidos pero también limita la competencia. La inversión inicial significativa actúa como filtro natural, permitiendo a los emprendedores bien capitalizados establecer posiciones defensibles.</p>
+                    <div style="display: flex; flex-wrap: wrap; gap: 1rem;">
+                        <div style="display: flex; align-items: center; gap: 0.5rem;">
+                            <div style="width: 12px; height: 12px; background: var(--rose-400); border-radius: 50%;"></div>
+                            <span style="font-size: 0.875rem; color: var(--slate-400);">Alto: Inversión, Certificaciones</span>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 0.5rem;">
+                            <div style="width: 12px; height: 12px; background: var(--amber-400); border-radius: 50%;"></div>
+                            <span style="font-size: 0.875rem; color: var(--slate-400);">Medio: Conocimiento, Tecnología</span>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 0.5rem;">
+                            <div style="width: 12px; height: 12px; background: var(--cyan-400); border-radius: 50%;"></div>
+                            <span style="font-size: 0.875rem; color: var(--slate-400);">Bajo: Relaciones (construibles)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Success Factors -->
+        <div style="margin-top: 3rem;">
+            <h3 style="font-size: 1.5rem; font-weight: 700; color: white; text-align: center; margin-bottom: 2rem;">Factores Críticos de <span class="gradient-text">Éxito</span></h3>
+            <div class="feature-grid">
+                <div class="feature-card reveal">
+                    <div class="feature-icon" style="background: linear-gradient(135deg, #34d399, #10b981); margin: 0 auto 1rem;">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#020617" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    </div>
+                    <h4 style="font-size: 1.125rem; font-weight: 700; color: white; text-align: center; margin-bottom: 0.5rem;">Especialización Temprana</h4>
+                    <p style="color: var(--slate-400); font-size: 0.9375rem; text-align: center;">Enfocarse en 1-2 aplicaciones específicas antes de expandir</p>
+                </div>
+                <div class="feature-card reveal">
+                    <div class="feature-icon" style="background: linear-gradient(135deg, #a855f7, #7c3aed); margin: 0 auto 1rem;">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#020617" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                    </div>
+                    <h4 style="font-size: 1.125rem; font-weight: 700; color: white; text-align: center; margin-bottom: 0.5rem;">Protección IP</h4>
+                    <p style="color: var(--slate-400); font-size: 0.9375rem; text-align: center;">Desarrollar procesos propietarios difíciles de replicar</p>
+                </div>
+                <div class="feature-card reveal">
+                    <div class="feature-icon" style="background: linear-gradient(135deg, #22d3ee, #06b6d4); margin: 0 auto 1rem;">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#020617" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline><polyline points="17 6 23 6 23 12"></polyline></svg>
+                    </div>
+                    <h4 style="font-size: 1.125rem; font-weight: 700; color: white; text-align: center; margin-bottom: 0.5rem;">Escalabilidad Controlada</h4>
+                    <p style="color: var(--slate-400); font-size: 0.9375rem; text-align: center;">Crecer orgánicamente validando cada etapa</p>
+                </div>
+                <div class="feature-card reveal">
+                    <div class="feature-icon" style="background: linear-gradient(135deg, #fbbf24, #f59e0b); margin: 0 auto 1rem;">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#020617" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                    </div>
+                    <h4 style="font-size: 1.125rem; font-weight: 700; color: white; text-align: center; margin-bottom: 0.5rem;">Red de Partners</h4>
+                    <p style="color: var(--slate-400); font-size: 0.9375rem; text-align: center;">Construir alianzas estratégicas con clínicas y laboratorios</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-grid">
+                <!-- Logo & Description -->
+                <div>
+                    <div class="footer-logo">
+                        <div class="footer-logo-icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                        </div>
+                        <div class="footer-logo-text">
+                            <span class="footer-logo-main">DATAFLOW</span>
+                            <span class="footer-logo-sub">IA</span>
+                        </div>
+                    </div>
+                    <p class="footer-desc">Análisis estratégico de mercado para emprendedores en la industria de impresión 3D. Datos, insights y estrategias para el éxito.</p>
+                </div>
+
+                <!-- Quick Links -->
+                <div>
+                    <h4 class="footer-title">Enlaces Rápidos</h4>
+                    <ul class="footer-links">
+                        <li><a href="#hero">Inicio</a></li>
+                        <li><a href="#segments">Segmentos</a></li>
+                        <li><a href="#best-niche">Mejor Nicho</a></li>
+                        <li><a href="#value">Propuesta de Valor</a></li>
+                        <li><a href="#strategies">Estrategias</a></li>
+                        <li><a href="#barriers">Barreras</a></li>
+                    </ul>
+                </div>
+
+                <!-- Contact -->
+                <div>
+                    <h4 class="footer-title">Contacto</h4>
+                    <a href="https://www.dataflowia.com" target="_blank" rel="noopener noreferrer" class="footer-contact">
+                        <div class="footer-contact-icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
+                        </div>
+                        <div class="footer-contact-text">
+                            <span>Website</span>
+                            <span>www.dataflowia.com</span>
+                        </div>
+                    </a>
+                    <a href="mailto:contacto@dataflowia.com" class="footer-contact">
+                        <div class="footer-contact-icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+                        </div>
+                        <div class="footer-contact-text">
+                            <span>Email</span>
+                            <span>contacto@dataflowia.com</span>
+                        </div>
+                    </a>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <p class="footer-copyright">© 2026 Todos los derechos reservados</p>
+                <p class="footer-made">
+                    Hecho con
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+                    por
+                    <span>DATAFLOW IA</span>
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Header scroll effect
+        window.addEventListener('scroll', function() {
+            const header = document.getElementById('header');
+            if (window.scrollY > 50) {
+                header.classList.add('scrolled');
+            } else {
+                header.classList.remove('scrolled');
+            }
+        });
+
+        // Mobile menu toggle
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobileMenu');
+            menu.classList.toggle('active');
+        }
+
+        // Tab switching
+        function switchTab(tabId) {
+            // Update buttons
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.closest('.tab-btn').classList.add('active');
+
+            // Update content
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            document.getElementById(tabId).classList.add('active');
+        }
+
+        // Reveal animation on scroll
+        const revealElements = document.querySelectorAll('.reveal');
+        
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                }
+            });
+        }, {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        });
+
+        revealElements.forEach(el => revealObserver.observe(el));
+
+        // Smooth scroll for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Progress bar animation
+        const progressBars = document.querySelectorAll('.progress-fill');
+        
+        const progressObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const width = entry.target.style.width;
+                    entry.target.style.width = '0%';
+                    setTimeout(() => {
+                        entry.target.style.width = width;
+                    }, 100);
+                }
+            });
+        }, { threshold: 0.5 });
+
+        progressBars.forEach(bar => progressObserver.observe(bar));
+    </script>
+</body>
+</html>
